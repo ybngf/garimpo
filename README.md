@@ -13,7 +13,7 @@ Acha o negócio, gera a prévia, conversa no WhatsApp, rastreia o clique e cobra
 [![Node 20.19+](https://img.shields.io/badge/node-20.19%2B-3b82f6?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![Next.js 16](https://img.shields.io/badge/next.js-16-111111?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React 19](https://img.shields.io/badge/react-19-4f46e5?style=flat-square&logo=react&logoColor=white)](https://react.dev)
-[![WhatsApp](https://img.shields.io/badge/WhatsApp-QR%20%2B%20Evolution%20%2B%20Meta%20%2B%20Z--API-25D366?style=flat-square&logo=whatsapp&logoColor=white)](#o-que-o-sistema-reúne)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-QR%20%2B%20Evolution%20%2B%20Meta%20%2B%20Z--API%20%2B%20Ementai%20Zap-25D366?style=flat-square&logo=whatsapp&logoColor=white)](#o-que-o-sistema-reúne)
 [![Open source](https://img.shields.io/badge/open%20source-0800-e3ad35?style=flat-square)](#)
 
 <br />
@@ -83,7 +83,7 @@ Sistema de prospecção completo, aberto e grátis. Você baixa, sobe onde quise
 - **Esteira:** cada negócio anda sozinho: encontrado → prévia pronta → contatado → respondeu → fechado.
 - **Prévias:** importe **qualquer página HTML** e ela vira modelo. Cada negócio ganha um link com o nome, telefone, nota e endereço dele, no painel ou no **Cloudflare Pages**.
 - **Rastreamento:** quem abriu, onde clicou (mapa de calor), até onde rolou e quanto tempo ficou em cada prévia.
-- **Conversas:** com cara de WhatsApp. QR code (Baileys), Evolution API, API oficial da Meta ou Z-API. Toda mensagem passa por travas (modo teste, limite por dia, intervalo entre mensagens frias) e pela lista negra. Áudio chega transcrito; dá para responder em voz.
+- **Conversas:** com cara de WhatsApp. QR code (Baileys), Evolution API, API oficial da Meta, Z-API ou Ementai Zap. Toda mensagem passa por travas (modo teste, limite por dia, intervalo entre mensagens frias) e pela lista negra. Áudio chega transcrito; dá para responder em voz.
 - **IA nas conversas:** conecte Claude, ChatGPT, Gemini, Grok, DeepSeek, OpenRouter ou qualquer IA compatível. Ela responde em rascunho ou sozinha, dentro das travas, sabendo o que você vende.
 - **Voz:** grave áudio, deixe a IA falar (voz grátis no seu computador, ElevenLabs ou a sua voz clonada).
 - **Travas e Custos:** cada trava liga e desliga sozinha, com teto de gasto por dia; e cada token gasto aparece em Custos.
@@ -138,7 +138,7 @@ docker compose up -d
 2. Importe o repositório na Vercel e crie as variáveis `DATABASE_URL` (Postgres) e `APP_SECRET` (32+ caracteres aleatórios).
 3. Deploy. Abra o site e crie a conta.
 
-O Rastro (navegador) e o WhatsApp por QR precisam de uma máquina ligada: rode-os no seu computador ou numa VPS e informe o endereço em **Conexões**. Ou use Evolution, Meta ou Z-API no WhatsApp, que não precisam de nada rodando.
+O Rastro (navegador) e o WhatsApp por QR precisam de uma máquina ligada: rode-os no seu computador ou numa VPS e informe o endereço em **Conexões**. Ou use Evolution, Meta, Z-API ou Ementai Zap no WhatsApp, que não precisam de nada rodando.
 
 ## Modelos de prévia
 
@@ -224,7 +224,7 @@ skills/            skills que entram na instalação
 - **Banco:** Prisma 7 com SQLite (local) ou Postgres (Supabase, Neon).
 - **Rastro:** Playwright (Chromium) lendo o Google Maps, mais Google Places, Serper e OpenStreetMap.
 - **Mapa:** MapLibre GL.
-- **WhatsApp:** Baileys (QR), Evolution API, Meta Cloud API e Z-API.
+- **WhatsApp:** Baileys (QR), Evolution API, Meta Cloud API, Z-API e Ementai Zap.
 - **Publicação:** Cloudflare Pages (upload direto, sem `wrangler`).
 
 ## Dados e segurança

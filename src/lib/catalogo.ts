@@ -141,6 +141,17 @@ export const GRUPOS: Grupo[] = [
           { id: "clientToken", rotulo: "Client-Token (segurança da conta)", secreto: true, opcional: true },
         ],
       },
+      {
+        id: "ementaizap",
+        nome: "Ementai Zap",
+        resumo: "Seu número conectado por QR code no Ementai Zap. Nada para rodar aqui: o sistema fala com a API dele.",
+        ondePegar: { texto: "Painel do Ementai Zap → seu número → API", link: "https://zap.ementai.com.br" },
+        campos: [
+          { id: "apiKey", rotulo: "API key do número", secreto: true },
+          { id: "webhookSecret", rotulo: "Segredo do webhook", secreto: true, opcional: true, dica: "Confere a assinatura das mensagens que chegam. Fica no painel do Ementai Zap, junto da URL do webhook." },
+          { id: "url", rotulo: "URL da API", tipo: "url", opcional: true, exemplo: "https://zap.ementai.com.br/api", dica: "Deixe vazio para usar o Ementai Zap oficial." },
+        ],
+      },
     ],
   },
   {

@@ -37,6 +37,7 @@ const SIGLAS: Record<string, { sigla: string; cor: string }> = {
   asaas: { sigla: "as", cor: "#0030b9" },
   evolution: { sigla: "Ev", cor: "#0e7490" },
   zapi: { sigla: "Z", cor: "#1f2937" },
+  ementaizap: { sigla: "EZ", cor: "#25d366" },
   openai: { sigla: "AI", cor: "#10a37f" },
   groq: { sigla: "gq", cor: "#f55036" },
   compativel: { sigla: "</>", cor: "#475467" },

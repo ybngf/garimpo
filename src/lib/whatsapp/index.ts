@@ -234,7 +234,49 @@ function zapi(v: Valores): ClienteWhatsapp {
   };
 }
 
-const FABRICAS: Record<string, (v: Valores) => ClienteWhatsapp> = { baileys, evolution, meta, zapi };
+// ------------------------------------------------------------------ Ementai Zap
+
+/** Endereço padrão da API do Ementai Zap (o gateway responde em /api/v1/...). */
+export const EMENTAI_ZAP_URL = "https://zap.ementai.com.br/api";
+
+function ementaizap(v: Valores): ClienteWhatsapp {
+  const base = sem(String(v.url || EMENTAI_ZAP_URL));
+  const h = { "content-type": "application/json", "x-api-key": String(v.apiKey || "") };
+  return {
+    id: "ementaizap",
+    async situacao() {
+      try {
+        const r = await http<{ connection?: string }>(`${base}/v1/status`, { headers: h, timeoutMs: 8000 });
+        return {
+          provedor: "ementaizap",
+          estado: r.connection === "connected" ? "conectado" : "desconectado",
+          qr: null,
+          numero: null,
+          detalhe: r.connection === "connected" ? undefined : "Número desconectado. Conecte pelo QR code no painel do Ementai Zap.",
+        };
+      } catch (e) {
+        return fora("ementaizap", e instanceof Error ? e.message : String(e));
+      }
+    },
+    // O gateway não consulta se o número tem WhatsApp: o erro aparece no envio.
+    verificar: async (numero) => variantes(numero)[0] ?? null,
+    async enviar(destino, texto) {
+      const r = await http<{ success?: boolean; messageId?: string }>(`${base}/v1/send`, {
+        method: "POST",
+        headers: h,
+        body: JSON.stringify({ recipient: destino.split("@")[0], text: texto }),
+        timeoutMs: 45_000,
+      });
+      if (!r.messageId) throw new Error("O Ementai Zap não devolveu o id da mensagem");
+      return { id: r.messageId, em: new Date() };
+    },
+    async enviarAudio() {
+      throw new Error("O Ementai Zap ainda não envia nota de voz. Mande a mensagem em texto.");
+    },
+  };
+}
+
+const FABRICAS: Record<string, (v: Valores) => ClienteWhatsapp> = { baileys, evolution, meta, zapi, ementaizap };
 
 export function clienteDe(provedor: string, v: Valores): ClienteWhatsapp {
   const f = FABRICAS[provedor];
