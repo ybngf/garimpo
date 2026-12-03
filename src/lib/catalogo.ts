@@ -202,7 +202,7 @@ export const GRUPOS: Grupo[] = [
     id: "email",
     nome: "E-mail",
     pergunta: "Por onde sai o e-mail de recuperar senha?",
-    multiplo: false,
+    multiplo: true,
     provedores: [
       {
         id: "resend",
@@ -212,6 +212,18 @@ export const GRUPOS: Grupo[] = [
         campos: [
           { id: "apiKey", rotulo: "API key", secreto: true, exemplo: "re_…" },
           { id: "remetente", rotulo: "Remetente", tipo: "email", exemplo: "Garimpo <avisos@seudominio.com>", dica: "Domínio verificado no Resend. Para testar: onboarding@resend.dev" },
+        ],
+      },
+      {
+        id: "smtp",
+        nome: "SMTP",
+        resumo: "Qualquer servidor de e-mail: Gmail, Outlook, Zoho, Hostinger, Amazon SES ou o do seu domínio.",
+        campos: [
+          { id: "host", rotulo: "Servidor SMTP", exemplo: "smtp.gmail.com" },
+          { id: "porta", rotulo: "Porta", exemplo: "587", sugestoes: ["587", "465", "25", "2525"], dica: "587 = STARTTLS (o mais comum); 465 = SSL direto." },
+          { id: "usuario", rotulo: "Usuário", exemplo: "avisos@seudominio.com", opcional: true, dica: "Vazio = servidor sem autenticação." },
+          { id: "senha", rotulo: "Senha", secreto: true, opcional: true, dica: "No Gmail, use uma senha de app (Conta Google → Segurança → Senhas de app)." },
+          { id: "remetente", rotulo: "Remetente", tipo: "email", exemplo: "Garimpo <avisos@seudominio.com>", opcional: true, dica: "Vazio = usa o usuário. Muitos servidores só aceitam o próprio endereço." },
         ],
       },
     ],
