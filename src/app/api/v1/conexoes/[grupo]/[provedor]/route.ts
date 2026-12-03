@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { corpo, ErroApi, ok, rota } from "@/lib/api";
-import { GRUPOS, provedor as achar, type GrupoId } from "@/lib/catalogo";
+import { faltaUmDestes, GRUPOS, provedor as achar, type GrupoId } from "@/lib/catalogo";
 import { apagarIntegracao, definirAtivo, salvarIntegracao } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,8 @@ function validar(g: string, p: string) {
 export const PUT = rota<{ grupo: string; provedor: string }>(async (req, _, { grupo, provedor }) => {
   const g = validar(grupo, provedor);
   const d = await corpo(req, z.object({ valores: z.record(z.string(), z.union([z.string(), z.boolean()])), ativar: z.boolean().default(true) }));
+  const falta = faltaUmDestes(achar(g, provedor)!, d.valores);
+  if (falta) throw new ErroApi(422, "campos_faltando", falta);
   await salvarIntegracao(g, provedor, d.valores);
   if (d.ativar) await definirAtivo(g, provedor);
   return ok({ salvo: true, ligado: d.ativar });

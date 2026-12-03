@@ -51,7 +51,7 @@ export async function enviarEmail(para: string, assunto: string, html: string) {
   const corpo = `<div style="font:15px/1.6 -apple-system,Segoe UI,sans-serif;color:#151515;max-width:520px">${html}<p style="color:#777;font-size:13px;margin-top:32px">${nomeSistema}</p></div>`;
   if (r.id === "smtp") {
     const de = String(r.valores.remetente || "").trim() || (r.valores.usuario ? `${nomeSistema} <${String(r.valores.usuario).trim()}>` : "");
-    if (!de) throw new EmailIndisponivel("SMTP sem remetente: preencha Remetente ou Usuário (Conexões → E-mail).");
+    if (!de) throw new EmailIndisponivel("SMTP sem usuário e sem remetente salvos. Em Conexões → E-mail → SMTP, preencha e clique em \"Salvar e testar\" (o \"Só testar\" não salva).");
     return viaSmtp(r.valores, { de, para, assunto, html: corpo });
   }
   return viaResend(r.valores, { de: String(r.valores.remetente || `${nomeSistema} <onboarding@resend.dev>`), para, assunto, html: corpo });
