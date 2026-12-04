@@ -17,5 +17,6 @@ export async function enderecosWebhook() {
     evolution: [`${b}/api/whatsapp/evolution?t=${await marcaWebhook("evolution")}`],
     meta: [`${b}/api/whatsapp/meta`],
     zapi: [`${b}/api/whatsapp/zapi?t=${await marcaWebhook("zapi")}`],
+    ementaizap: [`${b}/api/whatsapp/ementaizap?t=${await marcaWebhook("ementaizap")}`],
   } as Record<string, string[]>;
 }

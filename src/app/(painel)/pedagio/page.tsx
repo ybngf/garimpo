@@ -14,6 +14,7 @@ const ITENS: ItemPedagio[] = [
     acao: "Ajudar",
     link: "https://github.com/cesaroeduardo/clara-finance?utm_source=mamaevireidev&utm_medium=ranking&utm_campaign=clara-finance&mvd_cid=zVTQdltE9CLQS7Yf",
   },
+  { id: "deidegraca", marca: "deidegraca", titulo: "Visitar o deidegraca.com.br", texto: "Dá uma passada lá: é rapidinho e ajuda muito.", acao: "Visitar", link: "https://deidegraca.com.br" },
   { id: "grupo", marca: "whatsapp", titulo: "Entrar na comunidade do X", texto: "O grupo no WhatsApp de quem constrói em público.", acao: "Entrar", link: "https://chat.whatsapp.com/GBKvnYBUEaaBqsJtzibh4r?s=cl&p=i&iam=2" },
 ];
 

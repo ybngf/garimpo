@@ -18,6 +18,7 @@ import { timingSafeEqual } from "node:crypto";
 import makeWASocket, {
   Browsers,
   DisconnectReason,
+  downloadMediaMessage,
   fetchLatestBaileysVersion,
   isJidBroadcast,
   isJidGroup,
@@ -40,6 +41,8 @@ const TOKEN = process.env.WHATSAPP_TOKEN || "";
 const APP_URL = (process.env.APP_URL || "http://127.0.0.1:3000").replace(/\/+$/, "");
 const SESSAO_DIR = path.resolve(process.cwd(), ".sessao");
 const MAX_BODY_BYTES = 20_000;
+/** /enviar-audio leva a nota de voz em base64. */
+const MAX_AUDIO_BYTES = 12_000_000;
 
 type Estado = "desconectado" | "aguardando_qr" | "reconectando" | "conectado";
 
@@ -188,6 +191,18 @@ async function repassar(s: WASocket, m: WAMessage) {
   if (!conteudo) return;
   const telefone = await telefoneDo(s, m);
   const ts = Number(m.messageTimestamp ?? 0);
+  // Áudio: baixa aqui e manda junto, para a Garimpo guardar e transcrever.
+  let audio: { base64: string; mimetype: string } | null = null;
+  if (conteudo.tipo === "audio") {
+    try {
+      const c = m.message!;
+      const am = (c.ephemeralMessage?.message ?? c.viewOnceMessage?.message ?? c).audioMessage;
+      const buf = (await downloadMediaMessage(m, "buffer", {}, { logger: log, reuploadRequest: s.updateMediaMessage })) as Buffer;
+      if (buf.length <= 10_000_000) audio = { base64: buf.toString("base64"), mimetype: am?.mimetype ?? "audio/ogg; codecs=opus" };
+    } catch (e) {
+      console.error("[whatsapp] não consegui baixar o áudio:", e instanceof Error ? e.message : e);
+    }
+  }
   await avisarApp("/api/whatsapp/baileys", {
     id,
     jid: jidNormalizedUser(jid),
@@ -196,6 +211,7 @@ async function repassar(s: WASocket, m: WAMessage) {
     nome: m.pushName ?? null,
     texto: conteudo.texto.slice(0, 4000),
     tipo: conteudo.tipo,
+    audio,
     em: ts > 0 ? new Date(ts * 1000).toISOString() : new Date().toISOString(),
   });
 }
@@ -260,6 +276,22 @@ async function enviar(jid: string, texto: string) {
   return { id, jid: r.key.remoteJid ?? jid, em: new Date().toISOString() };
 }
 
+/** Nota de voz: "gravando…" por um tempo e envia como PTT (o círculo azul do WhatsApp). */
+async function enviarAudio(jid: string, base64: string, mimetype: string) {
+  if (!sock || estado !== "conectado") throw new HttpError(409, { motivo: "desconectado" });
+  const s = sock;
+  const audio = Buffer.from(base64, "base64");
+  await s.presenceSubscribe(jid).catch(() => {});
+  await s.sendPresenceUpdate("recording", jid).catch(() => {});
+  await dorme(Math.min(9_000, 2_500 + audio.length / 4));
+  await s.sendPresenceUpdate("paused", jid).catch(() => {});
+  const r = await s.sendMessage(jid, { audio, mimetype: mimetype.includes("ogg") ? "audio/ogg; codecs=opus" : mimetype, ptt: true });
+  const id = r?.key.id;
+  if (!id) throw new HttpError(502, { motivo: "envio_sem_id" });
+  enviados.add(id);
+  return { id, jid: r.key.remoteJid ?? jid, em: new Date().toISOString() };
+}
+
 // ---------------------------------------------------------------------------
 // HTTP
 // ---------------------------------------------------------------------------
@@ -282,12 +314,12 @@ function autorizado(req: http.IncomingMessage) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-async function lerJson(req: http.IncomingMessage): Promise<unknown> {
+async function lerJson(req: http.IncomingMessage, limite = MAX_BODY_BYTES): Promise<unknown> {
   const partes: Buffer[] = [];
   let tamanho = 0;
   for await (const p of req) {
     tamanho += (p as Buffer).length;
-    if (tamanho > MAX_BODY_BYTES) throw new HttpError(413, { motivo: "corpo_grande_demais" });
+    if (tamanho > limite) throw new HttpError(413, { motivo: "corpo_grande_demais" });
     partes.push(p as Buffer);
   }
   try { return JSON.parse(Buffer.concat(partes).toString("utf8") || "{}"); }
@@ -304,6 +336,11 @@ const verificarSchema = z.object({ telefone: z.string().trim().min(8).max(20) })
 const enviarSchema = z.object({
   jid: z.string().regex(/^\d+@(s\.whatsapp\.net|lid)$/),
   texto: z.string().trim().min(1).max(4000),
+});
+const audioSchema = z.object({
+  jid: z.string().regex(/^\d+@(s\.whatsapp\.net|lid)$/),
+  base64: z.string().min(100),
+  mimetype: z.string().default("audio/ogg; codecs=opus"),
 });
 
 async function tratar(req: http.IncomingMessage, res: http.ServerResponse) {
@@ -327,6 +364,10 @@ async function tratar(req: http.IncomingMessage, res: http.ServerResponse) {
   if (req.method === "POST" && url.pathname === "/enviar") {
     const { jid, texto } = validar(enviarSchema, await lerJson(req));
     return responder(res, 200, await enviar(jid, texto));
+  }
+  if (req.method === "POST" && url.pathname === "/enviar-audio") {
+    const { jid, base64, mimetype } = validar(audioSchema, await lerJson(req, MAX_AUDIO_BYTES));
+    return responder(res, 200, await enviarAudio(jid, base64, mimetype));
   }
   return responder(res, 404, { motivo: "rota_inexistente" });
 }

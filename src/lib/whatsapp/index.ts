@@ -21,6 +21,8 @@ export type ClienteWhatsapp = {
   /** Destino aceito pelo WhatsApp (JID ou número); null = o número não tem WhatsApp. */
   verificar(numero: string): Promise<string | null>;
   enviar(destino: string, texto: string, opcoes: { primeira: boolean }): Promise<{ id: string; em: Date }>;
+  /** Nota de voz (ogg/opus), como se tivesse gravado no celular. */
+  enviarAudio(destino: string, audio: Buffer, mime: string): Promise<{ id: string; em: Date }>;
 };
 
 export class WhatsappIndisponivel extends Error {}
@@ -64,6 +66,10 @@ function baileys(v: Valores): ClienteWhatsapp {
     },
     async enviar(destino, texto) {
       const r = await http<{ id: string; em: string }>(`${base}/enviar`, { method: "POST", headers: h, body: JSON.stringify({ jid: destino, texto }), timeoutMs: 45_000 });
+      return { id: r.id, em: new Date(r.em) };
+    },
+    async enviarAudio(destino, audio, mime) {
+      const r = await http<{ id: string; em: string }>(`${base}/enviar-audio`, { method: "POST", headers: h, body: JSON.stringify({ jid: destino, base64: audio.toString("base64"), mimetype: mime }), timeoutMs: 90_000 });
       return { id: r.id, em: new Date(r.em) };
     },
   };
@@ -112,6 +118,16 @@ function evolution(v: Valores): ClienteWhatsapp {
       if (!r.key?.id) throw new Error("A Evolution não devolveu o id da mensagem");
       return { id: r.key.id, em: new Date() };
     },
+    async enviarAudio(destino, audio) {
+      const r = await http<{ key?: { id?: string } }>(`${base}/message/sendWhatsAppAudio/${inst}`, {
+        method: "POST",
+        headers: h,
+        body: JSON.stringify({ number: destino.split("@")[0], audio: audio.toString("base64"), encoding: true, delay: 3000 }),
+        timeoutMs: 90_000,
+      });
+      if (!r.key?.id) throw new Error("A Evolution não devolveu o id do áudio");
+      return { id: r.key.id, em: new Date() };
+    },
   };
 }
 
@@ -143,6 +159,18 @@ function meta(v: Valores): ClienteWhatsapp {
       const r = await http<{ messages?: { id: string }[] }>(`${GRAPH}/${pid}/messages`, { method: "POST", headers: h, body: JSON.stringify(corpo) });
       const id = r.messages?.[0]?.id;
       if (!id) throw new Error("A Meta não devolveu o id da mensagem");
+      return { id, em: new Date() };
+    },
+    async enviarAudio(destino, audio) {
+      const f = new FormData();
+      f.append("messaging_product", "whatsapp");
+      f.append("type", "audio/ogg");
+      f.append("file", new Blob([new Uint8Array(audio)], { type: "audio/ogg" }), "voz.ogg");
+      const up = await http<{ id?: string }>(`${GRAPH}/${pid}/media`, { method: "POST", headers: { authorization: `Bearer ${v.token}` }, body: f, timeoutMs: 60_000 });
+      if (!up.id) throw new Error("A Meta não aceitou o áudio");
+      const r = await http<{ messages?: { id: string }[] }>(`${GRAPH}/${pid}/messages`, { method: "POST", headers: h, body: JSON.stringify({ messaging_product: "whatsapp", to: destino, type: "audio", audio: { id: up.id } }) });
+      const id = r.messages?.[0]?.id;
+      if (!id) throw new Error("A Meta não devolveu o id do áudio");
       return { id, em: new Date() };
     },
   };
@@ -192,10 +220,63 @@ function zapi(v: Valores): ClienteWhatsapp {
       if (!id) throw new Error("A Z-API não devolveu o id da mensagem");
       return { id, em: new Date() };
     },
+    async enviarAudio(destino, audio) {
+      const r = await http<{ messageId?: string; id?: string; zaapId?: string }>(`${base}/send-audio`, {
+        method: "POST",
+        headers: h,
+        body: JSON.stringify({ phone: destino, audio: `data:audio/ogg;base64,${audio.toString("base64")}`, waveform: true, delayMessage: 3 }),
+        timeoutMs: 90_000,
+      });
+      const id = r.messageId ?? r.id ?? r.zaapId;
+      if (!id) throw new Error("A Z-API não devolveu o id do áudio");
+      return { id, em: new Date() };
+    },
   };
 }
 
-const FABRICAS: Record<string, (v: Valores) => ClienteWhatsapp> = { baileys, evolution, meta, zapi };
+// ------------------------------------------------------------------ Ementai Zap
+
+/** Endereço padrão da API do Ementai Zap (o gateway responde em /api/v1/...). */
+export const EMENTAI_ZAP_URL = "https://zap.ementai.com.br/api";
+
+function ementaizap(v: Valores): ClienteWhatsapp {
+  const base = sem(String(v.url || EMENTAI_ZAP_URL));
+  const h = { "content-type": "application/json", "x-api-key": String(v.apiKey || "") };
+  return {
+    id: "ementaizap",
+    async situacao() {
+      try {
+        const r = await http<{ connection?: string }>(`${base}/v1/status`, { headers: h, timeoutMs: 8000 });
+        return {
+          provedor: "ementaizap",
+          estado: r.connection === "connected" ? "conectado" : "desconectado",
+          qr: null,
+          numero: null,
+          detalhe: r.connection === "connected" ? undefined : "Número desconectado. Conecte pelo QR code no painel do Ementai Zap.",
+        };
+      } catch (e) {
+        return fora("ementaizap", e instanceof Error ? e.message : String(e));
+      }
+    },
+    // O gateway não consulta se o número tem WhatsApp: o erro aparece no envio.
+    verificar: async (numero) => variantes(numero)[0] ?? null,
+    async enviar(destino, texto) {
+      const r = await http<{ success?: boolean; messageId?: string }>(`${base}/v1/send`, {
+        method: "POST",
+        headers: h,
+        body: JSON.stringify({ recipient: destino.split("@")[0], text: texto }),
+        timeoutMs: 45_000,
+      });
+      if (!r.messageId) throw new Error("O Ementai Zap não devolveu o id da mensagem");
+      return { id: r.messageId, em: new Date() };
+    },
+    async enviarAudio() {
+      throw new Error("O Ementai Zap ainda não envia nota de voz. Mande a mensagem em texto.");
+    },
+  };
+}
+
+const FABRICAS: Record<string, (v: Valores) => ClienteWhatsapp> = { baileys, evolution, meta, zapi, ementaizap };
 
 export function clienteDe(provedor: string, v: Valores): ClienteWhatsapp {
   const f = FABRICAS[provedor];
@@ -225,4 +306,8 @@ export type Recebida = {
   deMim: boolean;
   texto: string;
   em: Date;
+  /** Nome que a pessoa pôs no WhatsApp (quando o provedor manda). */
+  nome?: string | null;
+  /** Áudio da mensagem: os bytes, ou como buscá-los. Vira arquivo + transcrição. */
+  audio?: { base64?: string; buscar?: () => Promise<Buffer>; mime?: string | null } | null;
 };

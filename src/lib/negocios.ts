@@ -10,7 +10,21 @@ type Cliente = Prisma.TransactionClient | typeof db;
 export type Autor = { agente: string; agenteNome?: string | null };
 
 export async function registrarEvento(
-  e: { negocioId: string; tipo: string; texto: string; externoId?: string | null; porAgente?: boolean; automatica?: boolean; criadoEm?: Date } & Autor,
+  e: {
+    negocioId: string;
+    tipo: string;
+    texto: string;
+    externoId?: string | null;
+    porAgente?: boolean;
+    automatica?: boolean;
+    criadoEm?: Date;
+    midia?: string | null;
+    midiaArquivo?: string | null;
+    transcricao?: string | null;
+    porIa?: boolean;
+    tokens?: number | null;
+    lidaEm?: Date | null;
+  } & Autor,
   c: Cliente = db,
 ) {
   return c.evento.create({
@@ -23,6 +37,12 @@ export async function registrarEvento(
       externoId: e.externoId ?? null,
       porAgente: e.porAgente ?? false,
       automatica: e.automatica ?? false,
+      midia: e.midia ?? null,
+      midiaArquivo: e.midiaArquivo ?? null,
+      transcricao: e.transcricao?.slice(0, 8000) ?? null,
+      porIa: e.porIa ?? false,
+      tokens: e.tokens ?? null,
+      lidaEm: e.lidaEm ?? null,
       ...(e.criadoEm ? { criadoEm: e.criadoEm } : {}),
     },
   });
