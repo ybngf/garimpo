@@ -1,12 +1,15 @@
 import { createHmac } from "node:crypto";
 
+import { after } from "next/server";
+
 import { integracao } from "@/lib/config";
 import { receberMensagem } from "@/lib/conversa";
 import { iguais } from "@/lib/cripto";
+import { baixarMidia, dadosMidia } from "@/lib/whatsapp/midia";
 import { marcaValida } from "@/lib/webhooks";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 /** Assinatura aceita até 5 minutos depois de emitida (o Ementai Zap tenta 3 vezes, com espera curta). */
 const JANELA_SEG = 300;
@@ -72,7 +75,10 @@ export async function POST(req: Request) {
   const telefone = info.IsFromMe ? telefoneDe(info.Chat, info.RecipientAlt) : telefoneDe(info.Sender, info.SenderAlt, info.Chat);
   if (!telefone) return Response.json({ ok: true });
 
-  await receberMensagem({
+  // O áudio vem cifrado pelo WhatsApp (link + mediaKey), sem o arquivo: o Garimpo baixa e abre.
+  const midia = msg.audioMessage ? dadosMidia(msg.audioMessage) : null;
+  if (msg.audioMessage && !midia) console.error("[ementaizap] áudio sem mediaKey/URL; campos:", Object.keys(msg.audioMessage as object).join(","));
+  const m = {
     id: info.ID,
     destino: telefone,
     telefone,
@@ -80,7 +86,11 @@ export async function POST(req: Request) {
     texto,
     em: info.Timestamp ? new Date(info.Timestamp) : new Date(),
     nome: info.IsFromMe ? null : (info.PushName ?? null),
-    audio: null,
-  });
+    audio: midia ? { buscar: () => baixarMidia(midia, "audio"), mime: midia.mime } : null,
+  };
+
+  // O Ementai Zap espera a resposta por só 10 s e reenvia depois. Baixar e transcrever áudio
+  // (e a IA responder) passa disso, então responde já e processa logo em seguida.
+  after(() => receberMensagem(m).catch((err) => console.error("[ementaizap] mensagem não processou:", err instanceof Error ? err.message : err)));
   return Response.json({ ok: true });
 }

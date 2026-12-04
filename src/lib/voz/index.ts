@@ -72,7 +72,9 @@ export async function transcreverCom(p: string, v: Valores, audio: Buffer, mime?
   f.append("language", "pt");
   f.append("response_format", "json");
   const chave = t(v.chave);
-  const r = await pedir(cfg.nome, `${cfg.base}/audio/transcriptions`, { method: "POST", headers: chave ? { authorization: `Bearer ${chave}` } : {}, body: f });
+  // Whisper próprio costuma rodar em CPU e leva mais ou menos o tempo do áudio: dá mais folga.
+  const espera = p === "compativel" ? 300_000 : 60_000;
+  const r = await pedir(cfg.nome, `${cfg.base}/audio/transcriptions`, { method: "POST", headers: chave ? { authorization: `Bearer ${chave}` } : {}, body: f }, espera);
   const d = (await r.json()) as { text?: string; duration?: number; usage?: { seconds?: number } };
   return { texto: t(d.text), segundos: d.usage?.seconds ?? d.duration };
 }
