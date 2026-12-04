@@ -24,7 +24,7 @@ Quando o lead responde, o jogo muda: o objetivo deixa de ser chamar atenção e 
 ### Etapa 1: Entrega de Valor Real (Reciprocidade Sem Pedir Nada em Troca)
 Nunca pule direto para o seu produto. Quando o lead aceitar ver a observação ou responder com interesse:
 1. **Entregue 1 ou 2 ajustes práticos reais** que funcionam mesmo se ele nunca contratar você:
-   - *Serviços / Locais / Profissionais Liberais:* 2 melhorias na ficha do Google, clareza de oferta na bio ou fluxo de resposta no WhatsApp.
+   - *Serviços / Locais / Profissionais Liberais:* 2 melhorias na ficha do Google (Google Meu Negócio), clareza de oferta na bio ou fluxo de resposta no WhatsApp. Exemplos de ajuste real na ficha: categoria principal certa, serviços cadastrados com o nome que o cliente busca, horário atualizado, fotos recentes, responder as últimas avaliações e preencher o campo "Site".
    - *SaaS / Software / B2B:* 1 gargalo específico no funil/onboarding/atendimento público dele + como corrigir em 15 minutos.
    - *Produto Físico / Fornecimento:* 1 dado prático de giro, margem ou reposição baseado no que ele vende hoje.
 2. Emende com 1 pergunta leve de **Situação**:
@@ -42,6 +42,19 @@ Ninguém compra solução cara para um problema pequeno. Ajude o lead a medir o 
 - **Perguntas de Consequência (o custo de não resolver):**
   - *"Quando esses curiosos chegam sem filtro, quantas horas da sua semana acabam indo embora respondendo gente que não fecha?"*
   - *"Se continuar exatamente do jeito que está nos próximos 6 meses, o quanto isso trava o crescimento de vocês?"*
+
+### Etapa 2.1: Quando o Lead Pergunta "Pra que Eu Preciso de Site?" (Negócio Local)
+Não dê aula de SEO. Explique em **no máximo 2 blocos curtos** e devolva com 1 pergunta de Problema. Use só os fatos permitidos na Skill `04` (seção 4): relevância, distância e proeminência; o site ajuda o Google a entender o negócio e conta nos resultados da web; a ficha continua importante.
+
+- **Bloco 1 (o que o site faz na prática):**
+  > *"A ficha no Maps mostra que vocês existem. O site é o que explica o que vocês fazem: cada serviço, bairro e diferencial escrito ali ajuda o Google a mostrar vocês para quem busca aquilo, não só para quem já sabe o nome."*
+- **Bloco 2 (o que o cliente vê):**
+  > *"E quem clica em "Site" na ficha quer ver serviço, foto do lugar e um botão para chamar. Se não acha, volta para o mapa e abre o próximo."*
+- **Pergunta de Problema para emendar (escolha 1):**
+  - *"Hoje, quem acha vocês pelo Google chega mais pelo nome ou pelo serviço que procurava?"*
+  - *"Quando alguém pesquisa "[SERVIÇO] em [CIDADE]", vocês aparecem antes ou depois dos concorrentes?"*
+
+Regras: nunca prometa posição no Google, nunca diga que sem site o negócio "não aparece" e não cite estatística sem fonte. Se o lead quiser ver na prática, aplique a **Regra da Prévia Única** (Etapa 4) com a prévia já montada para ele.
 
 ### Etapa 3: Regra do Imaginar (Visualização Guiada Antes do Preço)
 Antes de mandar link, portfólio ou falar de dinheiro, faça o cliente **sentir na pele como fica a rotina dele depois de resolvido**. A pessoa só compra quando se enxerga dentro da cena:

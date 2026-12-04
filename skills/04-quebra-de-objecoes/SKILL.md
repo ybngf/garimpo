@@ -1,6 +1,6 @@
 ---
 name: 04-quebra-de-objecoes
-description: Classifica se a resposta do lead é dúvida real, receio de risco ou "não" definitivo em qualquer canal (WhatsApp, LinkedIn, E-mail e Direct). Aplica Empatia Tática, Fórmula C.D.D. (Clarificar, Discutir, Difundir) e Plano B para contornar 14 objeções reais sem brigar e sem dar desconto reflexo. Use sempre que o lead travar por preço, tempo, sócio, concorrência ou desconfiança.
+description: Classifica se a resposta do lead é dúvida real, receio de risco ou "não" definitivo em qualquer canal (WhatsApp, LinkedIn, E-mail e Direct). Aplica Empatia Tática, Fórmula C.D.D. (Clarificar, Discutir, Difundir) e Plano B para contornar 15 objeções reais sem brigar e sem dar desconto reflexo. Use sempre que o lead travar por preço, tempo, sócio, concorrência ou desconfiança.
 ---
 
 # 04. Quebra de Objeções (Qualquer Produto, Serviço ou Canal)
@@ -33,7 +33,7 @@ Quando envolve dinheiro, tempo ou mudança de fornecedor, quase toda objeção �
 
 ---
 
-## 3. Matriz das 14 Objeções Mais Comuns (Prontas para Uso)
+## 3. Matriz das 15 Objeções Mais Comuns (Prontas para Uso)
 
 | # | Objeção do Lead | Erro Clássico | Causa Raiz Provável | Resposta Calibrada (WhatsApp / LinkedIn / E-mail / Direct) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -51,10 +51,32 @@ Quando envolve dinheiro, tempo ou mudança de fornecedor, quase toda objeção �
 | 12 | **"Não entendi bem como funciona na prática"** | Mandar explicação técnica longa | Excesso de termos técnicos na explicação | *"Boa, vou simplificar em 2 passos: você passa as informações básicas da sua operação, a gente monta e valida com você antes de colocar para rodar. Quer que eu te dê um exemplo prático de como fica na primeira semana?"* |
 | 13 | **"Meu público não compra pela internet / WhatsApp"** | Discutir estatística | Nunca testou fluxo estruturado | *"Entendo por que parece assim. Na maioria dos casos o cliente até pesquisa antes no celular, mas só fecha no contato direto se sentir confiança no que vê. Hoje quando chega alguém por indicação, ele costuma pesquisar o nome de vocês antes de chamar?"* |
 | 14 | **"Me procura mês que vem"** | Só anotar e sumir | Postergação sem compromisso | *"Combinado, sem pressa. Só para eu não te chamar à toa mês que vem: o que muda do mês que vem para hoje que vai destravar essa decisão aí?"* |
+| 15 | **"Já apareço no Google / já tenho a ficha no Maps (Google Meu Negócio)"** | Dizer que sem site ele "não aparece" ou "perde o ranking" | Acha que a ficha sozinha já faz todo o trabalho | *"Que bom, a ficha é a base mesmo. O site entra justamente nela: é o botão "Site" do perfil e ajuda o Google a entender melhor o que vocês fazem para mostrar nas buscas certas. Hoje, quando alguém clica nesse botão na ficha de vocês, o que essa pessoa encontra?"* |
 
 ---
 
-## 4. Quando Usar o Plano B (Escopo Menor)
+## 4. Argumento "Site + Google Meu Negócio" (Fatos que Pode e Não Pode Usar)
+Use nas objeções 3, 13 e 15 e sempre que o lead perguntar *"pra que eu preciso de site se já apareço no Google?"*. Escolha **1 fato por mensagem**, em linguagem simples, e termine com pergunta.
+
+**Pode afirmar (é o que o próprio Google diz sobre resultados locais):**
+- O Google ordena os resultados locais por 3 coisas: **relevância** (o quanto o perfil combina com o que a pessoa buscou), **distância** e **proeminência** (o quanto o negócio é conhecido).
+- Para medir proeminência, o Google usa o que encontra **sobre o negócio na internet** (outras páginas, links, avaliações). A **posição nos resultados da web também conta**, e um site é o que coloca o negócio nesses resultados.
+- Um site com os serviços, a cidade e os bairros atendidos escritos com clareza dá ao Google mais informação para ligar o negócio às buscas certas (*"dentista implante Petrolina"*), não só ao nome.
+- Ficha completa, fotos, horário certo e **avaliações respondidas** continuam pesando muito. O site **soma** à ficha, não substitui.
+- Quem clica em "Site" na ficha e não acha nada (ou cai num Instagram) costuma voltar para o mapa e abrir o concorrente do lado.
+
+**Proibido afirmar (é falso ou não dá para provar):**
+- ❌ *"Sem site você não aparece no Google"* (aparece sim, pela ficha; o lead desmente na hora).
+- ❌ *"Com site você vai ficar em 1º lugar"* ou qualquer promessa de posição.
+- ❌ Porcentagens e estatísticas sem fonte (*"70% dos clientes..."*). Se não tiver a fonte na mão, não cite número.
+- ❌ *"O Google penaliza quem não tem site"*.
+
+**Pergunta-ponte (para o lead enxergar sozinho):**
+> *"Faz um teste rápido: pesquisa no Google "[SERVIÇO] em [CIDADE]" pelo celular. Vocês aparecem antes ou depois de quem tem site?"*
+
+---
+
+## 5. Quando Usar o Plano B (Escopo Menor)
 Se após validar a objeção de preço você confirmar que o lead **realmente tem a dor, quer resolver, mas o orçamento atual não comporta o pacote cheio**:
 1. Nunca baixe o preço mantendo o mesmo escopo (isso destrói margem e autoridade).
 2. Reduza o escopo para uma **Fase 1 / Piloto Pago** (Plano B) que resolve o gargalo mais urgente com investimento menor e deixa a expansão para o mês seguinte.
